@@ -1,0 +1,36 @@
+# secrets
+.env
+.env.local
+*.pem
+*credentials*
+
+# run artefacts
+outputs/
+logs/
+static/runs/
+static/uploads/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# models and data
+*.pt
+*.pth
+*.safetensors
+*.onnx
+cache/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+legacy/

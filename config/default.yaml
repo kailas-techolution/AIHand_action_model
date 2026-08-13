@@ -1,0 +1,59 @@
+# Cognitive Action Model — non-secret defaults.
+# Environment variables (CAM_*) override anything here. Secrets belong in .env.
+
+service_name: Cognitive Action Model
+embodiment: aihand          # profile name in profiles_dir
+
+max_image_side: 1280        # images are downscaled before inference; lower = faster, coarser
+keep_runs: 50               # runs held in memory; artefacts on disk are the durable record
+request_timeout_s: 30
+
+log_level: INFO
+log_json: false
+log_hyperlinks: true
+
+reasoning:
+  model_id: Qwen/Qwen3-VL-4B-Instruct
+  device: auto
+  quantization: auto        # auto quantises when the GPU is smaller than the threshold
+  quantize_below_vram_gb: 12
+  # The action pass emits semantics only - a geometric solver builds the path - so this
+  # budget is small on purpose. Raising it costs time without improving trajectories.
+  max_new_tokens_understanding: 700
+  max_new_tokens_actions: 900
+
+perception:
+  grounding_model_id: IDEA-Research/grounding-dino-base
+  segmentation_model_id: facebook/sam2.1-hiera-large
+  # Low thresholds on purpose: recall matters more than precision here because the
+  # de-duplication and speck filters clean up afterwards.
+  box_threshold: 0.18
+  text_threshold: 0.20
+  max_detections: 16
+  max_per_phrase: 6
+  duplicate_iou: 0.85       # above this, two detections are the same region
+  speck_ratio: 0.2          # drop an instance this much smaller than its phrase's largest
+  part_grid: 14             # prompt-point density for geometric part discovery
+  part_chunk: 8
+  part_min_area_ratio: 0.03
+  part_max_area_ratio: 0.45
+  part_overlap_iou: 0.25
+
+motion:
+  waypoints: 9              # floor; density is arc-length based per motion
+  approach_standoff: 1.0    # x reference scale
+  retract_standoff: 0.9
+  fold_lift: 0.28           # how far a folding part lifts, as a fraction of its length
+  fold_foreshorten: 0.75    # projected length of a folded part
+  degenerate_span_px: 20
+  degenerate_span_ratio: 0.15
+  grip_squeeze_ratio: 0.05
+  grip_squeeze_max_px: 24
+
+server:
+  host: 0.0.0.0
+  port: 7860
+  cors_origins: ["*"]
+  max_upload_mb: 32
+  warmup_on_start: false    # true trades startup time for a fast first request
+  sse_keepalive_s: 15

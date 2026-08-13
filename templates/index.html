@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cognitive Action Model — API test client</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">CAM</span>
+      <div>
+        <h1>Cognitive Action Model</h1>
+        <p>Test client for the <code>/api/v1</code> service &middot; task &rarr; grounded action plan</p>
+      </div>
+    </div>
+    <div class="health">
+      <span class="chip" id="chipDevice">device …</span>
+      <span class="chip" id="chipModels">models …</span>
+      <span class="chip" id="chipEmbodiment">embodiment …</span>
+      <a class="chip link" href="/docs" target="_blank" rel="noopener">OpenAPI</a>
+      <button id="warmupBtn" class="btn btn-ghost">Load models</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <h2>1 · Request</h2>
+      <form id="runForm">
+        <label for="task">Task</label>
+        <input id="task" type="text" autocomplete="off" placeholder="e.g. close the box" required />
+        <div class="examples" id="examples"></div>
+
+        <label>Mode</label>
+        <div class="segmented" id="modeSwitch">
+          <button type="button" class="seg active" data-mode="autonomous">Autonomous</button>
+          <button type="button" class="seg" data-mode="guided">Guided (my steps)</button>
+        </div>
+        <p class="hint" id="modeHint">The model decides the steps itself.</p>
+
+        <div id="stepsBlock" hidden>
+          <label>Your breakdown — one action per line</label>
+          <div id="stepList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addStep">+ add step</button>
+        </div>
+
+        <label>Scene image</label>
+        <div class="segmented small" id="imageSwitch">
+          <button type="button" class="seg active" data-source="upload">Upload</button>
+          <button type="button" class="seg" data-source="url">URL</button>
+          <button type="button" class="seg" data-source="sample">Sample</button>
+        </div>
+        <div id="uploadPane">
+          <div class="dropzone" id="dropzone">
+            <input id="image" type="file" accept="image/*" hidden />
+            <span id="dropText">Click or drop an image</span>
+          </div>
+        </div>
+        <div id="urlPane" hidden>
+          <input id="imageUrl" type="text" placeholder="https://example.com/scene.jpg" />
+        </div>
+        <div class="thumb-wrap" id="thumbWrap" hidden><img id="thumb" alt="input preview" /></div>
+
+        <button type="submit" class="btn btn-primary" id="runBtn">Plan action</button>
+      </form>
+
+      <h2>2 · Progress</h2>
+      <div class="stages" id="stages"></div>
+      <div class="console" id="console"><div class="muted">No run yet.</div></div>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="output-head">
+        <h2>3 · Result</h2>
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="overview">Overview</button>
+          <button class="tab" data-tab="steps">Steps</button>
+          <button class="tab" data-tab="images">Images</button>
+          <button class="tab" data-tab="plan">Plan JSON</button>
+          <button class="tab" data-tab="export">Export</button>
+          <button class="tab" data-tab="model">Model output</button>
+          <button class="tab" data-tab="api">API</button>
+        </div>
+      </div>
+
+      <div class="tabview" id="view-overview"><div class="placeholder">Run a task to see the coordination decision.</div></div>
+      <div class="tabview" id="view-steps" hidden><div class="placeholder">No steps yet.</div></div>
+      <div class="tabview" id="view-images" hidden><div class="gallery" id="gallery"><div class="placeholder">No renders yet.</div></div></div>
+      <div class="tabview" id="view-plan" hidden>
+        <div class="raw-actions"><button class="btn btn-ghost btn-sm" id="copyPlan">Copy</button><button class="btn btn-ghost btn-sm" id="downloadPlan">Download</button></div>
+        <pre id="planJson">{}</pre>
+      </div>
+      <div class="tabview" id="view-export" hidden>
+        <p class="hint" id="exportHint"></p>
+        <pre id="exportJson">{}</pre>
+      </div>
+      <div class="tabview" id="view-model" hidden>
+        <h3>Understanding pass</h3><pre id="passUnderstanding">—</pre>
+        <h3>Action pass</h3><pre id="passActions">—</pre>
+      </div>
+      <div class="tabview" id="view-api" hidden>
+        <p class="hint">This page is only a client. Everything below is a plain HTTP call.</p>
+        <div id="apiList"></div>
+        <h3>Last request</h3>
+        <pre id="lastCurl">—</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>

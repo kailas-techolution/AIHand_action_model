@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cognitive-action-model"
+version = "1.0.0"
+description = "Grounded action planning for multi-manipulator robots, from a task and a scene image."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Techolution" }]
+keywords = ["robotics", "manipulation", "vision-language", "grounding", "planning"]
+
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.4",
+  "python-dotenv>=1.0",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27",
+  "pyyaml>=6.0",
+  "pillow>=10.0",
+  "numpy>=1.26",
+  "opencv-python>=4.9",
+  "rich>=13.7",
+  "transformers>=4.57",
+  "accelerate>=0.30",
+]
+
+[project.optional-dependencies]
+# torch is deliberately not a hard dependency: the CUDA build must match the driver.
+# Install it first, e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+gpu = ["torch>=2.4", "torchvision>=0.19", "bitsandbytes>=0.43"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+cam = "cognitive_action_model.cli:main"
+
+[project.urls]
+Documentation = "./docs/ARCHITECTURE.md"
+
+[tool.setuptools.packages.find]
+include = ["cognitive_action_model*"]
+
+[tool.setuptools.package-data]
+cognitive_action_model = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]  # FastAPI's Depends() in defaults is idiomatic
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true

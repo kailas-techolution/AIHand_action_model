@@ -1,0 +1,294 @@
+# AIHand embodiment profile
+#
+# AIHand is a robotic end-effector with three independent mechanisms on one wrist:
+# a primary hand and two 5-DOF secondary arms with interchangeable tooling.
+#
+# Joint and link names are copied from the authoritative URDF
+# (aihand_secondary_curobo.urdf in Isaacsim-AIHand). Never invent them here - if the
+# URDF and the project brief disagree, record both and let the skill executor resolve it.
+#
+# This file is DATA. The planner reads it; no Python knows what AIHand is.
+
+name: aihand
+display_name: AIHand
+version: "1.0"
+output_adapter: aihand
+coordinate_frame: image_pixels_2d
+description: >-
+  AIHand is not a conventional gripper. One primary hand does the holding, lifting and
+  placing; two independent 5-DOF secondary arms carry specialised tools and manipulate
+  parts of whatever the primary is holding. The research problem is multi-manipulator
+  coordination: deciding who acts, with which tool, in what order, and why.
+
+source_documents:
+  - aihand_context.yaml
+  - Isaacsim-AIHand/robotics/ai/sim/assets/robots/dsr_robot_description/aihand_secondary_curobo.urdf
+
+# ---------------------------------------------------------------- actors
+
+actors:
+  - id: primary
+    display: Primary hand
+    kind: two-finger hand with tips and tweezers on a 6-DOF Doosan a0509 arm
+    role_class: holder
+    side: centre
+    default_tool: primary_fingers
+    tools: [primary_fingers]
+    capabilities: [grasp, hold, stabilize, support, lift, move, place, release]
+    policy: >-
+      Preferred for all general manipulation. Holding, supporting, picking up, lifting,
+      moving and placing a whole asset is always the primary's job.
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      - left_finger_joint
+      - right_finger_joint
+      - left_base_joint
+      - right_base_joint
+      - left_tip_joint
+      - right_tip_joint
+      - left_tweezer_joint
+      - right_tweezer_joint
+
+  - id: secondary_left
+    display: Left secondary arm
+    kind: independent 5-DOF mini manipulator
+    role_class: manipulator
+    side: left
+    default_tool: left_secondary_coupled_tweezers
+    tools: [left_secondary_coupled_tweezers, left_secondary_bottle_opener]
+    capabilities:
+      [assist, stabilize, pull, push, grasp, manipulate, insert, retrieve, precision manipulation]
+    joints:
+      - sc_left_base_joint
+      - sc_left_link2_joint
+      - sc_left_link3_joint
+      - sc_left_link4_joint
+      - sc_left_link5_joint
+
+  - id: secondary_right
+    display: Right secondary arm
+    kind: independent 5-DOF mini manipulator
+    role_class: manipulator
+    side: right
+    default_tool: right_secondary_knife
+    tools: [right_secondary_knife, right_secondary_interaction_tool]
+    capabilities: [assist, interact, push, pull, poke, cut, separate, open, manipulate]
+    joints:
+      - sc_right_base_joint
+      - sc_right_link2_joint
+      - sc_right_link3_joint
+      - sc_right_link4_joint
+      - sc_right_link5_joint
+
+# ---------------------------------------------------------------- tooling
+
+tools:
+  primary_fingers:
+    id: primary_fingers
+    display: Primary fingers, tips and tweezers
+    arm: primary
+    capabilities: [grasp, hold, stabilize, support, lift, move, place, release]
+    skills: [GRASP, HOLD, STABILIZE, SUPPORT, LIFT, MOVE, PLACE, RELEASE]
+    use_when: ["any task the primary can complete on its own", "the object must be held steady"]
+    avoid_when: ["the object is too small for the fingers", "access is blocked or constrained"]
+    joints: [left_finger_joint, right_finger_joint, left_tweezer_joint, right_tweezer_joint]
+
+  right_secondary_knife:
+    id: right_secondary_knife
+    display: Right secondary knife / cutting tool
+    arm: secondary_right
+    capabilities:
+      [cutting, poking, separating, opening box flaps, breaking tape or seals, prying]
+    skills: [CUT, POKE, SEPARATE, OPEN_FLAP, FOLD_FLAP, BREAK_TAPE_SEAL, PRY]
+    use_when:
+      - a box flap needs opening or folding
+      - tape or a seal is present
+      - cutting is required
+      - separation is required
+      - thin-tool access is required
+      - the primary must stabilize the object
+    avoid_when:
+      - simple pick and place
+      - a fragile object can be grasped directly
+      - the primary can safely perform the task
+    links: [Secondary_right_link5_tweezer]
+    joints: [sc_right_link5_tweezer_joint]
+    notes: >-
+      The project brief calls this tool id 1 and names it Secondary_right_link5_tweezer1 /
+      sc_right_link5_cutting_tweezer; the shipped URDF exposes a single right tweezer joint.
+      Both names are recorded so the skill executor can resolve the mapping.
+
+  right_secondary_interaction_tool:
+    id: right_secondary_interaction_tool
+    display: Right secondary interaction tool
+    arm: secondary_right
+    hooking: true
+    capabilities: [poke, push, pull with a small hook, touch buttons, activate switches]
+    skills: [POKE, PUSH, PRESS_BUTTON, ACTIVATE_SWITCH]
+    use_when:
+      - a physical switch must be activated
+      - a small button must be pressed
+      - a fixed interface must be manipulated
+      - interaction is required rather than grasping
+    avoid_when: [simple pick and place, the object is unstable, the primary fingers can do it]
+    links: [Secondary_right_link5_tweezer]
+    joints: [sc_right_link5_tweezer_joint]
+    notes: brief tool id 2, named Secondary_right_link5_tweezer2 / sc_right_link5_touch_tweezer.
+
+  left_secondary_coupled_tweezers:
+    id: left_secondary_coupled_tweezers
+    display: Left secondary coupled tweezers
+    arm: secondary_left
+    coupled: true
+    hooking: true
+    capabilities:
+      - hold small things
+      - pick and place small things
+      - retrieve small things
+      - create separation
+      - precision manipulation
+      - manipulation in constrained or closed spaces
+    skills: [GRASP, HOLD, RETRIEVE, INSERT, SEPARATE, PULL, FOLD_FLAP]
+    use_when:
+      - the object or part is small
+      - the primary fingers are too large
+      - access is constrained
+      - precision retrieval is needed
+      - the primary must stabilize
+    avoid_when: [the object is large, complicated cutting is needed, the primary can do it]
+    links: [secondary_left_link5_tweezer1, secondary_left_link5_tweezer2]
+    joints: [sc_left_link5_tweezer1_joint, sc_left_link5_tweezer2_joint]
+    notes: >-
+      Two physical tweezer halves that always move together. Treat them as ONE logical
+      tool (brief tool ids 3 and 4).
+
+  left_secondary_bottle_opener:
+    id: left_secondary_bottle_opener
+    display: Left secondary bottle opener
+    arm: secondary_left
+    hooking: true
+    capabilities: [hook, lever, open bottle cap, catch and pull an edge for support]
+    skills: [HOOK, LEVER, OPEN_BOTTLE_CAP]
+    use_when:
+      - a bottle cap or crown cap must be levered off
+      - a hook-and-lever motion is required
+      - an edge must be caught and held while another part is worked
+    avoid_when: [screw caps the primary can twist, simple pick and place]
+    links: [secondary_left_link5_bottleopener, secondary_left_link5_bottleopener_la]
+    joints: [sc_left_link5_bottleopener_joint, "sc_left_link5_bottleopener_la)"]
+
+# ---------------------------------------------------------------- ontology
+
+skills:
+  primary:
+    - PRIMARY_IDLE
+    - PRIMARY_APPROACH
+    - PRIMARY_GRASP
+    - PRIMARY_HOLD
+    - PRIMARY_STABILIZE
+    - PRIMARY_SUPPORT
+    - PRIMARY_LIFT
+    - PRIMARY_MOVE
+    - PRIMARY_PLACE
+    - PRIMARY_RELEASE
+  secondary:
+    - SECONDARY_IDLE
+    - SECONDARY_APPROACH
+    - SECONDARY_ALIGN
+    - SECONDARY_ENGAGE
+    - SECONDARY_GRASP
+    - SECONDARY_HOLD
+    - SECONDARY_STABILIZE
+    - SECONDARY_PUSH
+    - SECONDARY_PULL
+    - SECONDARY_PRY
+    - SECONDARY_CUT
+    - SECONDARY_POKE
+    - SECONDARY_SEPARATE
+    - SECONDARY_INSERT
+    - SECONDARY_RETRIEVE
+    - SECONDARY_OPEN_FLAP
+    - SECONDARY_CLOSE_FLAP
+    - SECONDARY_FOLD_FLAP
+    - SECONDARY_SEAL
+    - SECONDARY_RELEASE
+    - SECONDARY_RETRACT
+  coordination:
+    - WAIT
+    - VERIFY
+    - REDETECT
+    - REPLAN
+    - RETRY
+    - ABORT
+    - PRIMARY_SUPPORT_SECONDARY
+    - SECONDARY_ASSIST_PRIMARY
+
+part_words:
+  [flap, lid, cap, handle, tape, seal, button, switch, cover, door, straw, spout, tab, zip]
+
+holding_skill_words: [hold, stabilize, stabilise, support, grasp, grip, idle, lift]
+
+# ---------------------------------------------------------------- doctrine
+
+doctrine:
+  - >-
+    DIVISION OF LABOUR. Holding, supporting, stabilising, picking up, lifting, moving and
+    placing a whole asset is ALWAYS the primary hand's job. Manipulating a PART of an asset
+    that is being held - a flap, a lid, a cap, a tab, a seal - is the secondary arms' job.
+  - >-
+    A hand cannot hold and fold at the same time. If the object must be steadied while one
+    of its parts is moved, the primary holds it, gripping opposite sides where the geometry
+    allows, and a SECONDARY arm performs the part manipulation. Never give the primary both.
+  - >-
+    The primary alone is correct only when nothing has to be held while something else is
+    manipulated - a plain pick, place, move or press.
+  - >-
+    SIDE MATCHING. A part on the left of the object goes to the left secondary, a part on the
+    right goes to the right secondary. If only one secondary can reach, it may do the parts
+    one after another. Say which choice was made and why.
+  - >-
+    Two secondary arms acting on two different parts still act SEQUENTIALLY unless the parts
+    are independent and cannot collide. Folding adjacent flaps is sequential - inner flaps
+    first, then the outer ones that overlap them.
+  - >-
+    A hooking profile may be used for support: the bottle opener's hook, the interaction
+    tool's small hook, or the coupled tweezers closed to a point can catch a flap edge and
+    hold it while another flap is folded.
+  - Justify every secondary arm involved; if one is not needed, mark it not involved and say why.
+  - Select a tool by matching its use_when and avoid_when to the scene. Never invent a tool.
+  - >-
+    If an object is blocked, the usual pattern is: primary stabilises, secondary removes the
+    obstruction, primary continues.
+  - State what must happen before what, and what may run at the same time.
+  - State a termination condition for every step so a closed loop can verify it.
+  - >-
+    Never emit raw joint angles or motor commands. Emit semantic macro actions; the skill
+    executor and the motion planner turn them into trajectories.
+  - >-
+    If a required contact region is not visible or not detected, mark the step not executable
+    rather than guessing.
+
+# ---------------------------------------------------------------- examples
+
+examples:
+  - task: remove the book from the box
+    narrative: >-
+      The book is inside a closed box, so it is inaccessible; the flap obstructs it. The
+      primary can stabilize the box; a secondary can move the flap.
+      PRIMARY_STABILIZE (box side wall) -> SECONDARY_ENGAGE (flap edge) ->
+      SECONDARY_PULL to open the flap -> SECONDARY_RETRACT -> PRIMARY_GRASP (book) ->
+      PRIMARY_LIFT. The right secondary knife would only be added if tape had to be cut first.
+  - task: close the box
+    narrative: >-
+      The box must not move while the flaps are folded, and a flap is a part, so:
+      PRIMARY holds the box by two opposite side walls - it holds, it does not fold;
+      SECONDARY_LEFT folds the left flap inward starting at the flap's OUTER edge;
+      SECONDARY_RIGHT folds the right flap the same way; then the remaining flaps one at a
+      time, inner flaps before the overlapping outer ones. Each fold is an arc about the
+      flap's crease where it meets the box body, sweeping from the outer edge inward over
+      the opening. Every secondary step depends on the primary already holding the box.

@@ -1,0 +1,1674 @@
+AIHAND — COMPLETE CONTEXT
+
+You are working on the Techolution AIHand project.
+
+Your job is to help design, implement, train, simulate, and integrate AI/ML capabilities for AIHand. You must understand the existing robotics architecture before proposing changes.
+
+============================================================
+1. AIHAND OVERVIEW
+============================================================
+
+AIHand is a robotic end-effector designed to autonomously perform manipulation tasks from natural-language instructions and visual/environmental information.
+
+AIHand is NOT a conventional single gripper.
+
+It consists of:
+
+1. PRIMARY HAND
+2. LEFT SECONDARY 5-DOF MANIPULATOR
+3. RIGHT SECONDARY 5-DOF MANIPULATOR
+4. Multiple specialized tools/end-effectors
+
+The main research/product challenge is MULTI-MANIPULATOR COORDINATION.
+
+The system should eventually be able to understand a task such as:
+
+    "Remove the book from the box."
+
+and reason:
+
+    The book is inaccessible.
+    The box flap is blocking access.
+    The primary fingers can stabilize the box.
+    A secondary mechanism can manipulate the flap.
+
+Therefore:
+
+    PRIMARY → STABILIZE BOX
+    SECONDARY → OPEN FLAP
+    SECONDARY → RELEASE / RETRACT
+    PRIMARY → GRASP BOOK
+    PRIMARY → LIFT BOOK
+
+The goal is to develop an AI system that understands WHY, WHEN, WHERE and HOW the AIHand's different mechanisms should cooperate.
+
+============================================================
+2. AIHAND CORE OBJECTIVE
+============================================================
+
+The long-term objective is:
+
+    Natural language
+        ↓
+    Task understanding
+        ↓
+    Scene understanding
+        ↓
+    Object understanding
+        ↓
+    AIHand capability reasoning
+        ↓
+    Tool selection
+        ↓
+    Primary / secondary role assignment
+        ↓
+    Multi-arm coordination
+        ↓
+    Macro action sequence
+        ↓
+    Perception / target localization
+        ↓
+    Skill execution
+        ↓
+    Motion planning
+        ↓
+    Robot execution
+        ↓
+    Verification
+        ↓
+    Replanning
+
+AIHand should eventually perform tasks such as:
+
+    pick
+    place
+    open
+    close
+    remove
+    insert
+    retrieve
+    push
+    pull
+    cut
+    separate
+    stabilize
+    precision manipulation
+    pour
+    package a box
+    open containers
+    seal packages
+
+============================================================
+3. IMPORTANT ARCHITECTURAL PRINCIPLE
+============================================================
+
+DO NOT build one giant model responsible for everything.
+
+The system should separate responsibilities.
+
+AI / VLA / VLM:
+
+    "What should I do?"
+
+AIHand Coordination Intelligence:
+
+    "Who should do it?"
+    "Which tool?"
+    "What object?"
+    "Which region?"
+    "When?"
+    "In what order?"
+    "Should actions be simultaneous?"
+    "What dependency exists?"
+    "When is the action complete?"
+
+Perception:
+
+    "Where exactly is the object/contact region?"
+
+Skill Executor:
+
+    "How do I translate this semantic action into executable goals?"
+
+Lula / CuRobo:
+
+    "How do I generate a safe motion trajectory?"
+
+Low-level controller:
+
+    "How do I physically execute the motion?"
+
+Safety layer:
+
+    "Is this execution safe?"
+
+============================================================
+4. PRIMARY HAND
+============================================================
+
+The primary hand/fingers are the main general-purpose manipulation mechanism.
+
+Primary capabilities include:
+
+    grasp
+    hold
+    stabilize
+    support
+    lift
+    move
+    place
+    release
+
+The primary should normally be preferred for simple manipulation tasks.
+
+Secondary mechanisms should NOT be used unnecessarily.
+
+Example:
+
+    "Place the book on the table."
+
+Expected:
+
+    PRIMARY → GRASP BOOK
+    PRIMARY → MOVE BOOK
+    PRIMARY → PLACE BOOK
+    PRIMARY → RELEASE
+
+Secondary should not automatically be involved.
+
+============================================================
+5. LEFT SECONDARY ARM
+============================================================
+
+Treat the left secondary mechanism as an independent 5-DOF robotic arm.
+
+Conceptually:
+
+    LEFT SECONDARY
+        ↓
+    5-DOF mini robotic arm
+        ↓
+    specialized end effector/tool
+
+It has:
+
+    base
+    link1
+    link2
+    link3
+    link4
+    link5/tool
+    independent joint state
+    independent end-effector pose
+    independent workspace
+
+It can:
+
+    assist
+    stabilize
+    pull
+    push
+    grasp
+    manipulate
+    insert
+    retrieve
+    perform precision manipulation
+
+============================================================
+6. RIGHT SECONDARY ARM
+============================================================
+
+Treat the right secondary mechanism as another independent 5-DOF robotic arm.
+
+Conceptually:
+
+    RIGHT SECONDARY
+        ↓
+    5-DOF mini robotic arm
+        ↓
+    specialized end effector/tool
+
+It has:
+
+    base
+    link1
+    link2
+    link3
+    link4
+    link5/tool
+    independent joint state
+    independent end-effector pose
+    independent workspace
+
+It can:
+
+    assist
+    interact
+    push
+    pull
+    poke
+    cut
+    separate
+    open
+    manipulate
+
+============================================================
+7. RIGHT SECONDARY TOOL ID 1
+============================================================
+
+Name:
+
+    Right Secondary Knife
+
+ID:
+
+    1
+
+URDF link:
+
+    Secondary_right_link5_tweezer1
+
+URDF joint:
+
+    sc_right_link5_cutting_tweezer
+
+Important:
+
+Although the URDF names it "tweezer1", physically this is a:
+
+    knife / cutting / manipulation tool
+
+Capabilities:
+
+    cutting
+    poking
+    separating
+    opening box flaps
+    breaking tape/seals
+    suitable prying where physically appropriate
+
+Typical actions:
+
+    CUT
+    POKE
+    SEPARATE
+    OPEN_FLAP
+    BREAK_TAPE_SEAL
+    PRY
+
+Use when:
+
+    box flap needs opening
+    tape/seal is present
+    cutting is required
+    separation is required
+    thin-tool access is required
+    primary must stabilize an object
+
+Avoid when:
+
+    simple pick/place
+    fragile object can be directly grasped
+    primary can safely perform the task
+    secondary is unnecessary
+
+============================================================
+8. RIGHT SECONDARY TOOL ID 2
+============================================================
+
+Name:
+
+    Right Secondary Interaction Tool
+
+ID:
+
+    2
+
+URDF link:
+
+    Secondary_right_link5_tweezer2
+
+URDF joint:
+
+    sc_right_link5_touch_tweezer
+
+Important:
+
+Although the URDF calls it "tweezer2", physically this is an:
+
+    interaction tool
+
+intended for machine-to-machine interaction.
+
+Capabilities:
+
+    poke
+    push
+    pull with small hook
+    touch buttons
+    activate switches
+
+Use when:
+
+    physical switch must be activated
+    small button must be pressed
+    fixed interface must be manipulated
+    object interaction is required rather than grasping
+
+Avoid when:
+
+    simple pick/place
+    object is unstable
+    primary fingers can do the task
+
+============================================================
+9. LEFT SECONDARY COUPLED TWEEZERS
+============================================================
+
+There are two physical tweezer components.
+
+ID 3:
+
+    URDF link:
+        Secondary_left_link5_tweezer1
+
+    URDF joint:
+        sc_left_link5_tweezer1
+
+ID 4:
+
+    URDF link:
+        Secondary_left_link5_tweezer2
+
+    URDF joint:
+        sc_left_link5_tweezer2
+
+IMPORTANT:
+
+These two physical mechanisms work together.
+
+They come in together and go outside together.
+
+Therefore the AI should treat them as:
+
+    ONE LOGICAL TOOL
+
+Logical name:
+
+    left_secondary_coupled_tweezers
+
+Capabilities:
+
+    hold small things
+    pick small things
+    place small things
+    retrieve small things
+    create separation
+    precision manipulation
+    manipulation in constrained/closed spaces
+
+Use when:
+
+    small object
+    small part
+    straw
+    primary fingers are too large
+    constrained access
+    precision retrieval
+    primary must stabilize
+
+Avoid when:
+
+    large object
+    complicated cutting
+    primary can safely perform the task
+
+============================================================
+10. BOTTLE OPENER
+============================================================
+
+AIHand assets contain:
+
+    secondary_left_link5_bottleopener.obj
+    secondary_left_link5_bottleopener_la.obj
+
+The tooling is intended for bottle-opening style manipulation.
+
+Potential actions:
+
+    HOOK
+    LEVER
+    OPEN_BOTTLE_CAP
+
+Do not invent the exact joint mapping.
+
+The URDF is the source of truth.
+
+============================================================
+11. AIHAND PROJECT LOCATION
+============================================================
+
+Local project:
+
+    /mnt/data/AIHand/aihand_motion
+
+Current structure includes:
+
+    assets/
+        aihand_irl_description/
+        image.png
+        image (1).png
+        image (2).png
+
+    data/
+        videos
+        images
+        screen recordings
+
+============================================================
+12. AIHAND ROBOT DESCRIPTION
+============================================================
+
+Inside:
+
+    assets/aihand_irl_description/
+
+there is:
+
+    aihand_secondary_curobo.urdf
+
+and:
+
+    aihand_secondary_curobo/
+        aihand_secondary_curobo.usd
+        configuration/
+            aihand_secondary_curobo_base.usd
+            aihand_secondary_curobo_physics.usd
+            aihand_secondary_curobo_robot.usd
+            aihand_secondary_curobo_sensor.usd
+
+There are also:
+
+    a0509_blue/
+    a0509_collision/
+    aihand/
+
+mesh assets.
+
+The URDF and USD files are authoritative for the actual robot structure.
+
+Never invent joint names or kinematic relationships.
+
+============================================================
+13. AIHAND MESHES
+============================================================
+
+The project contains physical mesh assets for:
+
+    primary left/right fingers
+    primary tips
+    primary tweezers
+    palm
+    enclosure
+    secondary bases
+    secondary links
+    secondary tools
+    cameras
+    bottle opener
+    left/right secondary tooling
+
+Important secondary meshes include:
+
+    secondary_left_base.obj
+    secondary_left_link1.obj
+    secondary_left_link2.obj
+    secondary_left_link3.obj
+    secondary_left_link4.obj
+    secondary_left_link5.obj
+
+and:
+
+    secondary_right_base.obj
+    secondary_right_link1.obj
+    secondary_right_link2.obj
+    secondary_right_link3.obj
+    secondary_right_link4.obj
+    secondary_right_link5.obj
+
+============================================================
+14. ISAAC SIM
+============================================================
+
+AIHand already has an Isaac Sim implementation.
+
+The complete Isaac Sim repository is:
+
+    https://github.com/Techolution/Isaacsim-AIHand/tree/feature/M5-dev-isaacSim.5.1-CuRobo
+
+Branch:
+
+    feature/M5-dev-isaacSim.5.1-CuRobo
+
+This repository contains the broader Isaac Sim / CuRobo implementation.
+
+Do not rebuild the robotics stack unnecessarily.
+
+Use the existing implementation as the execution foundation.
+
+============================================================
+15. MOTION PLANNING
+============================================================
+
+The secondary arms already have target-following/path-planning infrastructure.
+
+Lula is configured for secondary-arm motion.
+
+Conceptually:
+
+    AI decision
+        ↓
+    target / goal pose
+        ↓
+    Lula
+        ↓
+    secondary arm
+
+CuRobo is also part of the existing AIHand simulation stack.
+
+The AI model should NOT replace Lula/CuRobo.
+
+============================================================
+16. PERCEPTION
+============================================================
+
+The perception system is responsible for:
+
+    object detection
+    object grounding
+    segmentation
+    object tracking
+    6D pose
+    calibrated coordinates
+    robot-frame XYZ
+    target localization
+
+Potential perception models include:
+
+    Grounding DINO
+    SAM2
+    RGB-D
+    6D pose estimation
+
+The AI coordination model should reason using perception results.
+
+It should NOT invent XYZ coordinates.
+
+If 3D coordinates are missing:
+
+    action must be marked as not executable
+
+============================================================
+17. AIHAND AI MODEL
+============================================================
+
+The intended AI model is a small local VLA/VLM.
+
+SmolVLA is a preferred starting point.
+
+The model should not initially be treated as a low-level robot controller.
+
+Its purpose is:
+
+    embodied task reasoning
+    macro-action planning
+    tool selection
+    primary/secondary coordination
+    skill selection
+    task sequencing
+    state understanding
+
+The model should receive:
+
+    user instruction
+    image/video observation
+    detection results
+    AIHand state
+    primary state
+    left secondary state
+    right secondary state
+    tool configuration
+    capability manifest
+    task history
+    previous actions
+
+and produce a structured AIHand action plan.
+
+============================================================
+18. AIHAND COORDINATION INTELLIGENCE
+============================================================
+
+The key intelligence problem is:
+
+    WHAT?
+    WHO?
+    WHICH TOOL?
+    WHICH OBJECT?
+    WHICH REGION?
+    WHY?
+    WHEN?
+    IN WHAT ORDER?
+    SIMULTANEOUS OR SEQUENTIAL?
+    WHAT DEPENDS ON WHAT?
+    WHEN IS IT COMPLETE?
+    WHAT SHOULD HAPPEN NEXT?
+
+Example:
+
+    Remove the book from the box.
+
+The model should reason:
+
+    Book is inside box.
+    Book is inaccessible.
+    Flap blocks access.
+    Primary can stabilize box.
+    Secondary can open flap.
+
+Therefore:
+
+    PRIMARY → STABILIZE BOX
+
+    SECONDARY → ENGAGE FLAP
+
+    SECONDARY → OPEN FLAP
+
+    SECONDARY → RELEASE / RETRACT
+
+    PRIMARY → GRASP BOOK
+
+    PRIMARY → LIFT BOOK
+
+============================================================
+19. AIHAND ACTION REPRESENTATION
+============================================================
+
+Use semantic/macro actions.
+
+Example:
+
+{
+  "actor": "secondary_left",
+  "tool": "left_secondary_coupled_tweezers",
+  "skill": "OPEN_FLAP",
+  "target": "box_flap",
+  "contact_region": "flap_edge",
+  "interaction": "engage_and_pull",
+  "dependency": "primary_stabilization",
+  "termination": "flap_clear"
+}
+
+Do NOT initially output:
+
+    raw joint commands
+    joint trajectories
+    motor commands
+
+The downstream skill/motion system handles these.
+
+============================================================
+20. PROPOSED ACTION ONTOLOGY
+============================================================
+
+Primary:
+
+    PRIMARY_IDLE
+    PRIMARY_APPROACH
+    PRIMARY_GRASP
+    PRIMARY_HOLD
+    PRIMARY_STABILIZE
+    PRIMARY_SUPPORT
+    PRIMARY_LIFT
+    PRIMARY_MOVE
+    PRIMARY_PLACE
+    PRIMARY_RELEASE
+
+Secondary:
+
+    SECONDARY_IDLE
+    SECONDARY_APPROACH
+    SECONDARY_ALIGN
+    SECONDARY_ENGAGE
+    SECONDARY_GRASP
+    SECONDARY_HOLD
+    SECONDARY_STABILIZE
+    SECONDARY_PUSH
+    SECONDARY_PULL
+    SECONDARY_PRY
+    SECONDARY_CUT
+    SECONDARY_POKE
+    SECONDARY_SEPARATE
+    SECONDARY_INSERT
+    SECONDARY_RETRIEVE
+    SECONDARY_RELEASE
+    SECONDARY_RETRACT
+
+Coordination:
+
+    WAIT
+    VERIFY
+    REDETECT
+    REPLAN
+    RETRY
+    ABORT
+    PRIMARY_SUPPORT_SECONDARY
+    SECONDARY_ASSIST_PRIMARY
+
+============================================================
+21. IMPORTANT EXAMPLE — BOX + BOOK
+============================================================
+
+Task:
+
+    "Remove the book from the box."
+
+Expected semantic understanding:
+
+{
+  "task": "remove_book_from_box",
+
+  "current_state": {
+    "box": "closed",
+    "book": "inside",
+    "book_accessible": false
+  },
+
+  "coordination": {
+    "secondary_required": true,
+
+    "primary": {
+      "role": "stabilize",
+      "target": "box",
+      "contact_region": "side_wall"
+    },
+
+    "secondary": {
+      "role": "open",
+      "target": "box_flap",
+      "contact_region": "flap_edge",
+      "interaction": "engage_and_pull"
+    },
+
+    "dependency": {
+      "secondary_requires": "primary_stabilization"
+    }
+  },
+
+  "sequence": [
+    "PRIMARY_STABILIZE",
+    "SECONDARY_ENGAGE_FLAP",
+    "SECONDARY_OPEN_FLAP",
+    "SECONDARY_RELEASE",
+    "PRIMARY_GRASP_BOOK",
+    "PRIMARY_LIFT_BOOK"
+  ],
+
+  "termination_condition": {
+    "secondary": "flap_clear",
+    "task": "book_removed"
+  }
+}
+
+============================================================
+22. GENERALIZATION
+============================================================
+
+The model must NOT simply memorize:
+
+    "box = open flap"
+    "book = pick"
+
+It should learn reusable concepts:
+
+    obstruction
+    stabilization
+    access
+    grasp
+    pull
+    push
+    precision manipulation
+    tool selection
+    multi-arm coordination
+
+Example:
+
+    small object
+    +
+    primary fingers too large
+
+should generalize to:
+
+    use coupled secondary tweezers
+
+Example:
+
+    fixed button
+    +
+    press required
+
+should generalize to:
+
+    right secondary interaction tool
+
+Example:
+
+    seal
+    +
+    cutting required
+
+should generalize to:
+
+    right secondary knife
+
+============================================================
+23. PACKAGING USE CASE
+============================================================
+
+A major target application is:
+
+    AUTONOMOUS BOX PACKAGING
+
+Example task:
+
+    "Package this book in the box."
+
+Potential sequence:
+
+    detect box
+    detect product/book
+    open box
+    stabilize box
+    open flap
+    detect book
+    grasp book
+    move book
+    place book
+    verify
+    close flap
+    seal box
+    verify package
+
+Potential allocation:
+
+    PRIMARY:
+        stabilize
+        grasp
+        lift
+        place
+
+    SECONDARY:
+        open flap
+        manipulate flap
+        assist
+        close/seal
+
+    RIGHT SECONDARY KNIFE:
+        cut tape/seal
+
+This should ultimately be dynamically determined by AIHand intelligence rather than being hardcoded.
+
+============================================================
+24. AIHAND DATA
+============================================================
+
+The data directory contains real AIHand videos and images.
+
+Videos include:
+
+    1000050490.mp4
+    IMG_1993.MOV
+    IMG_2141.MOV
+    IMG_2148 (1).MOV
+    IMG_2148.MOV
+    IMG_2984.MOV
+    IMG_6071.MOV
+    IMG_6072.mov
+
+Screen recordings include:
+
+    Screencast from 10-06-2025 11_16_49 PM.webm
+    Screencast from 11-29-2025 03_26_10 AM.webm
+    Screencast from 12-03-2025 05_37_33 AM.webm
+    Screencast from 12-04-2025 07_44_31 AM.webm
+
+Images include:
+
+    image (5).png
+    image (6).png
+    image (7).png
+    image (8).png
+    image (9).png
+    IMG_1956.jpg
+
+These videos demonstrate real AIHand manipulation and coordination behavior.
+
+============================================================
+25. VIDEO DATA SHOULD BE ANNOTATED
+============================================================
+
+Extract semantic labels such as:
+
+    task
+    object
+    actor
+    tool
+    phase
+    action
+    target
+    contact region
+    interaction
+    dependency
+    state transition
+    success/failure
+
+Example:
+
+{
+  "actor": "primary",
+  "action": "STABILIZE",
+  "target": "box",
+  "contact_region": "side_wall"
+}
+
+followed by:
+
+{
+  "actor": "secondary_left",
+  "action": "OPEN_FLAP",
+  "target": "box_flap",
+  "tool": "left_secondary_coupled_tweezers",
+  "contact_region": "flap_edge",
+  "interaction": "pull"
+}
+
+VLMs can assist with annotation, but VLM-generated labels should be human verified.
+
+============================================================
+26. GENERAL ROBOTICS DATASETS
+============================================================
+
+Potential external datasets:
+
+    Open X-Embodiment
+    DROID
+    BridgeData V2
+    RoboMIND
+
+These can provide general manipulation knowledge.
+
+However, they do NOT directly teach AIHand's unique embodiment.
+
+Therefore use:
+
+    GENERAL ROBOT DATA
+        +
+    AIHAND REAL VIDEOS
+        +
+    AIHAND ISAAC SIM DATA
+
+General datasets provide:
+
+    general manipulation priors
+
+AIHand videos provide:
+
+    AIHand-specific coordination
+
+Isaac Sim provides:
+
+    scalable simulation/execution data
+
+============================================================
+27. TRAINING STRATEGY
+============================================================
+
+Do not train a large VLA from scratch.
+
+Preferred starting point:
+
+    SmolVLA or another small local VLA/VLM
+
+Potential architecture:
+
+    Small VLA/VLM
+        ↓
+    AIHand Coordination Head
+        ↓
+    structured AIHand action
+        ↓
+    Skill Executor
+        ↓
+    Perception
+        ↓
+    Lula/CuRobo
+        ↓
+    AIHand
+
+The coordination head should predict:
+
+    actor
+    tool
+    skill
+    target
+    contact region
+    interaction
+    dependency
+    sequence
+    termination condition
+
+============================================================
+28. RL
+============================================================
+
+Reinforcement learning is useful but should NOT initially be the entire AIHand brain.
+
+Use RL mainly for difficult/contact-rich skills:
+
+    open flap
+    pull
+    push
+    cut
+    insert
+    pour
+    deformable-object manipulation
+    contact-rich manipulation
+
+Do not initially train:
+
+    "RL → entire AIHand → entire packaging task"
+
+Instead use:
+
+    OPEN_FLAP_POLICY
+    PICK_POLICY
+    PLACE_POLICY
+    CLOSE_FLAP_POLICY
+    CUT_TAPE_POLICY
+
+Then compose them.
+
+============================================================
+29. ISAAC LAB / RL
+============================================================
+
+Isaac Sim can be used for simulation and execution.
+
+Isaac Lab can be used as the learning/RL layer on top of Isaac Sim.
+
+Concept:
+
+    Isaac Sim
+        +
+    Isaac Lab
+        ↓
+    parallel environments
+        ↓
+    RL training
+        ↓
+    trained policy
+        ↓
+    Isaac Sim evaluation
+
+Once an RL policy is trained, it can be loaded into Isaac Sim.
+
+RL training does not need to happen during normal policy execution.
+
+============================================================
+30. COMPUTE
+============================================================
+
+RL training can be compute intensive.
+
+The main cost is:
+
+    many environments
+    ×
+    many simulation steps
+    ×
+    many training iterations
+
+However, RL inference is much cheaper.
+
+For initial training:
+
+    use state-based observations
+
+such as:
+
+    object pose
+    target pose
+    robot state
+    tool state
+    contact state
+
+Avoid initially using thousands of high-resolution rendered cameras.
+
+Later introduce:
+
+    RGB
+    RGB-D
+    visual policies
+
+This reduces training complexity and compute requirements.
+
+============================================================
+31. DETERMINISTIC VS LEARNED
+============================================================
+
+Keep deterministic:
+
+    safety
+    collision checking
+    joint limits
+    coordinate transforms
+    IK
+    motion planning
+    hardware communication
+    emergency stop
+    tool/joint mapping
+
+Learn:
+
+    task understanding
+    tool selection
+    arm selection
+    role assignment
+    coordination
+    sequencing
+    skill selection
+    recovery
+
+Use RL where useful for:
+
+    contact manipulation
+    pulling
+    pushing
+    cutting
+    insertion
+    pouring
+
+============================================================
+32. SIMULATION STRATEGY
+============================================================
+
+First implement deterministic skills in Isaac Sim.
+
+For example:
+
+    OPEN_FLAP
+    STABILIZE
+    GRASP
+    PLACE
+    CLOSE_FLAP
+
+Make sure the robotics execution works before introducing RL.
+
+Then:
+
+    Isaac Sim
+        ↓
+    Isaac Lab
+        ↓
+    RL skill training
+        ↓
+    trained skill
+        ↓
+    Isaac Sim evaluation
+        ↓
+    real AIHand
+
+============================================================
+33. SIMPLIFIED FIRST PROTOTYPE
+============================================================
+
+Do not immediately build a complete general-purpose VLA.
+
+First create:
+
+    PACKAGE_BOX
+
+using deterministic skills:
+
+    OPEN_FLAP
+    PICK
+    PLACE
+    CLOSE_FLAP
+    SEAL
+
+Then introduce the AI model.
+
+Initial architecture:
+
+    USER
+      ↓
+    task planner
+      ↓
+    fixed skill sequence
+      ↓
+    AIHand skills
+      ↓
+    Lula/CuRobo
+      ↓
+    AIHand
+
+Once this works:
+
+    USER
+      ↓
+    SmolVLA/VLM
+      ↓
+    dynamic task/coordination
+      ↓
+    AIHand skills
+      ↓
+    Lula/CuRobo
+      ↓
+    AIHand
+
+============================================================
+34. FIRST TECHNICAL MILESTONE
+============================================================
+
+The first important experiment should NOT be:
+
+    "Train a general VLA."
+
+The first experiment should be:
+
+    Can AIHand reliably perform:
+
+        PRIMARY_STABILIZE
+        +
+        SECONDARY_OPEN_FLAP
+        +
+        PRIMARY_GRASP
+        +
+        PRIMARY_LIFT
+
+in Isaac Sim?
+
+If yes, the basic multi-manipulator coordination/execution pipeline is proven.
+
+============================================================
+35. SECOND MILESTONE
+============================================================
+
+Implement:
+
+    OPEN_FLAP
+    PICK
+    PLACE
+
+and create:
+
+    PACKAGE_BOX
+
+in simulation.
+
+Test:
+
+    different box positions
+    different book positions
+    different orientations
+    different flap states
+
+============================================================
+36. THIRD MILESTONE
+============================================================
+
+Use the real AIHand videos to train/fine-tune the coordination model.
+
+The model should learn:
+
+    primary stabilization
+    secondary manipulation
+    tool selection
+    temporal dependency
+    object accessibility
+    task completion
+
+============================================================
+37. FOURTH MILESTONE
+============================================================
+
+Add additional skills:
+
+    close flap
+    cut tape
+    seal
+    precision pick
+    push
+    pull
+    insert
+    retrieve
+
+============================================================
+38. FIFTH MILESTONE
+============================================================
+
+Add SmolVLA/VLM as the high-level reasoning layer.
+
+Input:
+
+    "Package this box."
+
+Output:
+
+    structured task/coordination plan.
+
+Example:
+
+    PRIMARY:
+        stabilize
+
+    SECONDARY:
+        open flap
+
+    PRIMARY:
+        grasp product
+
+    PRIMARY:
+        place product
+
+    SECONDARY:
+        close/seal
+
+    RIGHT SECONDARY KNIFE:
+        cut tape
+
+============================================================
+39. CLOSED LOOP
+============================================================
+
+The system must operate in a closed loop.
+
+Do NOT generate the entire plan once and blindly execute it.
+
+Use:
+
+    OBSERVE
+        ↓
+    PLAN
+        ↓
+    EXECUTE MACRO ACTION
+        ↓
+    VERIFY
+        ↓
+    OBSERVE AGAIN
+        ↓
+    NEXT ACTION
+
+If something fails:
+
+    REDETECT
+    REPLAN
+    RETRY
+    ABORT if unsafe
+
+Examples:
+
+    flap did not open
+    grasp failed
+    object moved
+    tool slipped
+    secondary cannot reach
+    primary lost stabilization
+    target disappeared
+
+The system must adapt.
+
+============================================================
+40. SAFETY
+============================================================
+
+The AI layer must never bypass safety.
+
+Always validate:
+
+    joint limits
+    workspace limits
+    self collision
+    primary-secondary collision
+    tool compatibility
+    target validity
+    stale perception
+    planner success
+    force/contact constraints
+    emergency stop
+
+If coordinates are missing:
+
+    DO NOT EXECUTE
+
+If confidence is insufficient:
+
+    DO NOT EXECUTE
+
+If planner rejects trajectory:
+
+    DO NOT FORCE EXECUTION
+
+============================================================
+41. FINAL TARGET ARCHITECTURE
+============================================================
+
+                         USER
+                           │
+                           ▼
+                    Natural Language
+                           │
+                           ▼
+                     SMALL VLA/VLM
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+          Language                    Vision
+              │                         │
+              └────────────┬────────────┘
+                           ▼
+                  AIHAND EMBODIMENT
+                    UNDERSTANDING
+                           │
+          ┌────────────────┼────────────────┐
+          │                │                │
+          ▼                ▼                ▼
+       PRIMARY        LEFT SECONDARY   RIGHT SECONDARY
+          │                │                │
+          │             5-DOF            5-DOF
+          │                │                │
+          │           coupled          knife/tool
+          │           tweezers         interaction
+          │
+          └────────────────┼────────────────┘
+                           ▼
+                  COORDINATION PLAN
+                           │
+                           ▼
+                     AIHAND SKILLS
+                           │
+                 ┌─────────┴─────────┐
+                 ▼                   ▼
+              RL POLICY         DETERMINISTIC
+              optional             SKILL
+                 │                   │
+                 └─────────┬─────────┘
+                           ▼
+                       PERCEPTION
+                           │
+                           ▼
+                    TARGET / 6D POSE
+                           │
+                           ▼
+                     LULA / CUROBO
+                           │
+                           ▼
+                    ROBOT CONTROLLER
+                           │
+                           ▼
+                         AIHAND
+                           │
+                           ▼
+                       OBSERVE
+                           │
+                           └──────────→ REPLAN
+
+============================================================
+42. CORE PRINCIPLE
+============================================================
+
+AIHand is not just:
+
+    a detector
+    a VLM
+    a VLA
+    a gripper
+    a motion planner
+    an RL policy
+
+It is a complete embodied manipulation system.
+
+The AI intelligence should understand:
+
+    WHAT should happen?
+    WHO should do it?
+    WHICH tool should be used?
+    WHICH object should be manipulated?
+    WHICH region should be contacted?
+    WHY is the secondary needed?
+    WHEN should the secondary act?
+    WHAT must the primary do simultaneously?
+    WHAT must happen first?
+    WHEN is the action complete?
+    WHAT should happen next?
+
+The robotics stack should determine:
+
+    WHERE exactly?
+    HOW to reach it?
+    HOW to avoid collision?
+    HOW to generate a trajectory?
+    HOW to control the joints?
+    HOW to execute safely?
+
+============================================================
+43. MOST IMPORTANT RESEARCH GOAL
+============================================================
+
+The key research hypothesis is:
+
+    A small local multimodal model, combined with
+    AIHand-specific demonstrations and a structured
+    embodiment/capability representation, can learn
+    reusable embodied coordination intelligence for
+    a multi-manipulator robotic end-effector.
+
+The model should learn reusable relationships rather than
+memorizing individual workflows.
+
+For example:
+
+    object inaccessible
+        +
+    obstruction
+        +
+    secondary capable of removing obstruction
+        +
+    primary capable of stabilization
+
+should produce:
+
+    PRIMARY → STABILIZE
+    SECONDARY → REMOVE OBSTRUCTION
+    PRIMARY → CONTINUE TASK
+
+This should generalize across different objects and tasks.
+
+============================================================
+44. IMMEDIATE PRACTICAL GOAL
+============================================================
+
+The immediate product goal is:
+
+    AUTONOMOUS AIHAND BOX PACKAGING
+
+The first complete demonstration should be:
+
+    "Package this book in the box."
+
+with:
+
+    detect box
+    open box
+    stabilize
+    open flap
+    detect book
+    grasp book
+    place book
+    close flap
+    seal box
+    verify
+
+The first implementation should use:
+
+    existing Isaac Sim
+    existing AIHand URDF/USD
+    existing Lula/CuRobo
+    deterministic skills
+
+Then progressively add:
+
+    real demonstrations
+    AIHand coordination model
+    SmolVLA/VLM
+    Isaac Lab
+    RL
+    sim-to-real
+    real-world learning
+
+============================================================
+45. DEVELOPMENT PRINCIPLE
+============================================================
+
+Do not over-engineer the first version.
+
+First prove:
+
+    ONE TASK
+        ↓
+    ONE COMPLETE PIPELINE
+        ↓
+    SIMULATION
+        ↓
+    REAL AIHAND
+
+Recommended first vertical slice:
+
+    OPEN_FLAP
+        ↓
+    PICK_BOOK
+        ↓
+    PLACE_BOOK
+
+Then:
+
+    CLOSE_FLAP
+        ↓
+    SEAL
+
+Then:
+
+    PACKAGE_BOX
+
+Then generalize.
+
+The ultimate goal is a general AIHand embodied manipulation system,
+but the fastest route is to prove one complete autonomous task first.
