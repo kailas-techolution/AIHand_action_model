@@ -20,6 +20,7 @@ import httpx
 from pydantic import ValidationError as PydanticValidationError
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 
 from ...core.errors import ImageSourceError, InvalidRequestError, RunNotFoundError
 from ...core.logging import get_logger
@@ -27,6 +28,7 @@ from ...core.settings import Settings
 from ...core.workspace import RunWorkspace, recent_runs
 from ...pipeline.orchestrator import PlanningPipeline
 from ...pipeline.runs import PlanRequest, RunRecord, RunRegistry
+from ...embodiment.registry import get_profile
 from ..deps import get_pipeline, get_registry, get_settings
 from ..schemas import PlanCreateRequest, PlanCreatedResponse
 from ..sse import event_stream
@@ -164,12 +166,20 @@ async def create_plan(
     if not task or not task.strip():
         raise InvalidRequestError("task is required")
 
+    # Fail fast on an unknown robot. Validating it here means the caller learns
+    # immediately, instead of getting a run id for work that cannot succeed.
+    if embodiment:
+        get_profile(embodiment)
+
     record = registry.create(
         PlanRequest(task=task.strip(), image_path="", mode=mode, steps=_parse_steps(steps),
                     embodiment=embodiment)
     )
-    resolved, source, reference = _resolve_image(
-        record.workspace, settings, image, image_url, image_path
+    # Resolving an image does blocking work - a socket read for a URL, a file copy for an
+    # upload. Running it inline would block the event loop for every other request, and
+    # a URL pointing back at this service would deadlock outright.
+    resolved, source, reference = await run_in_threadpool(
+        _resolve_image, record.workspace, settings, image, image_url, image_path
     )
     record.request.image_path = str(resolved)
     record.request.image_source = source

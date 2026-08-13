@@ -15,6 +15,8 @@ import threading
 import time
 from typing import Any
 
+from pathlib import Path
+
 from PIL import Image
 
 from ..adapters import get_adapter
@@ -23,6 +25,7 @@ from ..core.geometry import contains_point, distance, path_span, snap_to_region
 from ..core.logging import Category
 from ..core.progress import ProgressReporter
 from ..core.settings import Settings, get_settings
+from ..core.workspace import RunWorkspace
 from ..embodiment.profile import EmbodimentProfile
 from ..embodiment.registry import get_profile
 from ..models.plan import (
@@ -211,7 +214,7 @@ class PlanningPipeline:
             "export": export,
             "export_format": adapter.name,
             "images": {name: self._public_url(path) for name, path in images.items()},
-            "artifacts": workspace.artifact_index(self._artifact_base(record.id)),
+            "artifacts": workspace.artifact_index(self._artifact_base(workspace)),
             "model_output": {"understanding": understanding_raw, "actions": actions_raw},
             "timings": timings,
             "embodiment": profile.summary(),
@@ -227,7 +230,7 @@ class PlanningPipeline:
                 "safety": plan.safety.model_dump(mode="json"),
                 "task": request.task,
             },
-            self._artifact_base(record.id),
+            self._artifact_base(workspace),
         )
         reporter.result(f"Plan complete in {total_seconds}s", artifact=plan_path)
         reporter.result("Export written", artifact=export_path)
@@ -503,11 +506,16 @@ class PlanningPipeline:
 
     # ------------------------------------------------------------- helpers
 
-    def _artifact_base(self, run_id: str) -> str:
-        return f"/artifacts/{run_id}"
+    @staticmethod
+    def _artifact_base(workspace: RunWorkspace) -> str:
+        """Public prefix for a run's files.
+
+        Artefacts are served from the runs directory, whose layout is
+        ``<date>/<run_id>/<section>/<file>`` - the date segment is part of the URL and
+        omitting it produced an index full of 404s.
+        """
+        return f"/artifacts/{workspace.root.parent.name}/{workspace.root.name}"
 
     def _public_url(self, path: Any) -> str:
-        from pathlib import Path
-
         path = Path(path)
-        return f"/artifacts/{path.parent.parent.name}/{path.parent.name}/{path.name}"
+        return f"/artifacts/{path.parent.parent.parent.name}/{path.parent.parent.name}/{path.parent.name}/{path.name}"
