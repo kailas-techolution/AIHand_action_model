@@ -194,7 +194,7 @@ def expected_part_counts(
     return {word: len(phrases) for word, phrases in wanted.items()}
 
 
-def covers_parent(detection: Detection, detections: list[Detection], threshold: float = 0.6) -> bool:
+def covers_parent(detection: Detection, detections: list[Detection], threshold: float = 0.45) -> bool:
     """A 'flap' spanning most of the biggest object is really that object."""
     largest = max((d.get("area_px") or 0) for d in detections)
     return bool(largest and (detection.get("area_px") or 0) > threshold * largest)

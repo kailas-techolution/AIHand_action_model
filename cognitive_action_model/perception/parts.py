@@ -82,6 +82,29 @@ def partness(
     }
 
 
+#: Below this, a region does not look like a facet of its parent and is not a part.
+QUALITY_FLOOR = 0.55
+
+
+def part_quality(detection: Detection, parent: Detection, gray: np.ndarray) -> tuple[float, dict]:
+    """Score an existing detection with the same test the geometric search uses.
+
+    Text grounding and geometric search must be held to one standard. Without this, a
+    detector asked for "left box flap" happily returns the whole box body, and because it
+    was *labelled* a flap it counted as one - which then suppressed the geometric search
+    that would have found the real flaps.
+    """
+    mask = detection.get("mask")
+    if mask is None or not mask.any():
+        return -1.0, {}
+    return partness(mask, parent, gray, float(detection.get("score") or 0.5))
+
+
+def looks_like_part(detection: Detection, parent: Detection, gray: np.ndarray) -> bool:
+    quality, _ = part_quality(detection, parent, gray)
+    return quality >= QUALITY_FLOOR
+
+
 def grid_points(parent: Detection, grid: int) -> list[list[float]]:
     """Prompt points spread over the parent, kept inside its mask when there is one."""
     mask = parent.get("mask")

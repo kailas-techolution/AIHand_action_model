@@ -17,11 +17,12 @@ from typing import Any
 
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from ..adapters import get_adapter
 from ..core.errors import ReasoningError
-from ..core.geometry import contains_point, distance, path_span, snap_to_region
+from ..core.geometry import contains_point, distance, region_iou, snap_to_region
 from ..core.logging import Category
 from ..core.progress import ProgressReporter
 from ..core.settings import Settings, get_settings
@@ -40,6 +41,7 @@ from ..models.plan import (
     StepGrounding,
 )
 from ..motion.synthesis import MotionSynthesiser, SynthesisContext
+from ..perception.parts import QUALITY_FLOOR, name_by_position, part_quality
 from ..perception.service import PerceptionService, public_detection
 from ..reasoning.service import ReasoningService
 from ..rendering.overlays import render_all
@@ -275,16 +277,22 @@ class PlanningPipeline:
         profile: EmbodimentProfile,
         reporter: ProgressReporter,
     ) -> list[Detection]:
-        """Recover repeated parts geometrically when words could not separate them."""
+        """Resolve the repeated parts of an object, and refuse the ones that are not parts.
+
+        Every candidate faces the same test, whatever produced it. Trusting a detection
+        because it was *labelled* a flap is how the whole box body ends up in a plan: an
+        open-vocabulary detector answers "left box flap" with whatever is most box-like,
+        and that answer then suppressed the geometric search that would have found the
+        real flaps.
+        """
         if not detections:
             return detections
+        gray = np.array(image.convert("L")).astype(np.float32)
+
         for word, expected in ground.expected_part_counts(understanding, profile).items():
             if expected < 2:
                 continue
-            found = [d for d in detections if word in ground.normalise(d.get("label"))]
-            distinct = [d for d in found if not ground.covers_parent(d, detections)]
-            if len(distinct) >= expected:
-                continue
+            candidates = [d for d in detections if word in ground.normalise(d.get("label"))]
             parent = max(
                 (d for d in detections if word not in ground.normalise(d.get("label"))),
                 key=lambda d: d.get("area_px") or 0,
@@ -292,28 +300,92 @@ class PlanningPipeline:
             )
             if parent is None or parent.get("mask") is None:
                 continue
-            reporter.metric(
-                f"scene expects {expected} '{word}' instances, grounding separated "
-                f"{len(distinct)} - segmenting from '{parent['label']}'"
-            )
-            parts = self.perception.discover_parts(
-                image, parent, expected, word, reporter.as_callable()
-            )
-            if not parts:
-                reporter.issue(f"no verifiable '{word}' instances found; leaving grounding as is")
-                continue
-            if len(parts) < expected:
-                reporter.issue(
-                    f"resolved {len(parts)} of {expected} '{word}' instances - the rest stay ungrounded"
+
+            verified: list[Detection] = []
+            for candidate in candidates:
+                quality, shape = part_quality(candidate, parent, gray)
+                if quality >= QUALITY_FLOOR and not ground.covers_parent(candidate, detections):
+                    candidate["shape"] = shape
+                    candidate["part_quality"] = round(float(quality), 3)
+                    verified.append(candidate)
+                else:
+                    reporter.issue(
+                        f"rejected '{candidate['label']}' ({int(candidate['area_px'])}px) - "
+                        f"does not look like a part of '{parent['label']}' "
+                        f"(quality {quality:.2f})"
+                    )
+
+            if len(verified) >= expected:
+                self._unify_part_names(verified, parent, word)
+                detections = [d for d in detections if d in verified or d not in candidates]
+                reporter.metric(f"{len(verified)} '{word}' instance(s) verified from grounding")
+            else:
+                reporter.metric(
+                    f"scene expects {expected} '{word}' instances, grounding verified "
+                    f"{len(verified)} - segmenting from '{parent['label']}'"
                 )
+                discovered = self.perception.discover_parts(
+                    image, parent, expected, word, reporter.as_callable()
+                )
+                merged = self._merge_parts(verified, discovered, expected)
+                self._unify_part_names(merged, parent, word)
+                if not merged:
+                    reporter.issue(
+                        f"no verifiable '{word}' instances found; leaving grounding as is"
+                    )
+                    continue
+                if len(merged) < expected:
+                    reporter.issue(
+                        f"resolved {len(merged)} of {expected} '{word}' instances - "
+                        f"the rest stay ungrounded"
+                    )
+                detections = [d for d in detections if d not in candidates] + merged
+
+            parts = [d for d in detections if word in ground.normalise(d.get("label"))]
             body = ground.body_mask_of(parent, parts)
             if body is not None:
                 parent["body_mask"] = body
                 reporter.metric(f"body of '{parent['label']}' isolated for holding contacts")
-            detections = [d for d in detections if d not in found] + parts
             for index, detection in enumerate(detections, start=1):
                 detection["id"] = index
         return detections
+
+    @staticmethod
+    def _unify_part_names(parts: list[Detection], parent: Detection, word: str) -> list[Detection]:
+        """Give every instance of a part the same naming scheme.
+
+        Parts arrive from two sources with two vocabularies - "right flap of box" from
+        grounding, "flap (back)" from the geometric search. Renaming them all by compass
+        bearing means a plan can address any instance the same way, and side matching
+        during grounding compares like with like.
+        """
+        for part in parts:
+            part["label"] = word
+            part.pop("instance", None)
+            part.pop("base_label", None)
+        return name_by_position(parts, parent)
+
+    @staticmethod
+    def _merge_parts(
+        verified: list[Detection], discovered: list[Detection], expected: int
+    ) -> list[Detection]:
+        """Combine verified text-grounded parts with geometrically discovered ones.
+
+        Geometric parts come first: they were selected *because* they look like facets,
+        whereas a verified text part merely passed the same bar. Overlapping duplicates
+        are dropped so one flap never appears twice under two names.
+        """
+        merged: list[Detection] = []
+        for candidate in sorted(
+            discovered + verified,
+            key=lambda d: -(d.get("part_quality") or d.get("score") or 0),
+        ):
+            if any(region_iou(candidate, kept) > 0.4 for kept in merged):
+                continue
+            merged.append(candidate)
+            if len(merged) >= expected:
+                break
+        return merged
 
     # ---------------------------------------------------------- plan build
 
