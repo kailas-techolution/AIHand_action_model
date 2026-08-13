@@ -1,7 +1,7 @@
-# Cognitive Action Model — non-secret defaults.
-# Environment variables (CAM_*) override anything here. Secrets belong in .env.
+# AIHand Action Model — non-secret defaults.
+# Environment variables (AIHAND_*) override anything here. Secrets belong in .env.
 
-service_name: Cognitive Action Model
+service_name: AIHand Action Model
 embodiment: aihand          # profile name in profiles_dir
 
 max_image_side: 1280        # images are downscaled before inference; lower = faster, coarser

@@ -13,10 +13,10 @@ from PIL import Image
 
 @pytest.fixture(autouse=True)
 def isolated_settings(tmp_path, monkeypatch):
-    from cognitive_action_model.core import settings as settings_module
+    from AIHand_action_model.core import settings as settings_module
 
-    monkeypatch.setenv("CAM_OUTPUT_DIR", str(tmp_path / "outputs"))
-    monkeypatch.setenv("CAM_LOG_LEVEL", "ERROR")
+    monkeypatch.setenv("AIHAND_OUTPUT_DIR", str(tmp_path / "outputs"))
+    monkeypatch.setenv("AIHAND_LOG_LEVEL", "ERROR")
     settings_module.get_settings.cache_clear()
     yield settings_module.get_settings()
     settings_module.get_settings.cache_clear()
@@ -37,7 +37,7 @@ def square_mask() -> np.ndarray:
 
 @pytest.fixture
 def make_detection():
-    from cognitive_action_model.core.geometry import describe_mask, mask_bbox
+    from AIHand_action_model.core.geometry import describe_mask, mask_bbox
 
     def _make(mask: np.ndarray, label: str = "thing", score: float = 0.9) -> dict:
         bbox = list(mask_bbox(mask))

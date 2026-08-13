@@ -1,4 +1,4 @@
-"""Cognitive Action Model - service entrypoint.
+"""AIHand Action Model - service entrypoint.
 
     python main.py                 # serve on the configured host/port
     python main.py --reload        # development
@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import argparse
 
-from cognitive_action_model.core.settings import get_settings
-from cognitive_action_model.version import __version__
+from AIHand_action_model.core.settings import get_settings
+from AIHand_action_model.version import __version__
 
 
 def parse_args() -> argparse.Namespace:
@@ -31,7 +31,7 @@ def main() -> None:
 
     args = parse_args()
     uvicorn.run(
-        "cognitive_action_model.api.app:create_app",
+        "AIHand_action_model.api.app:create_app",
         factory=True,
         host=args.host,
         port=args.port,

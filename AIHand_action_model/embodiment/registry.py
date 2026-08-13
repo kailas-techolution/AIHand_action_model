@@ -2,7 +2,7 @@
 
 Profiles are YAML files in ``settings.profiles_dir``. The registry finds them, validates
 them once and caches the result, so switching robots is a configuration change
-(``CAM_EMBODIMENT=<name>``) rather than a code change.
+(``AIHAND_EMBODIMENT=<name>``) rather than a code change.
 """
 
 from __future__ import annotations

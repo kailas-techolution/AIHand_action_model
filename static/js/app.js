@@ -1,4 +1,4 @@
-/* Cognitive Action Model — test client for /api/v1.
+/* AIHand Action Model — test client for /api/v1.
  *
  * Deliberately thin: every action here is a plain HTTP call against the public API, and
  * the API tab shows the curl equivalent of whatever the page just did.

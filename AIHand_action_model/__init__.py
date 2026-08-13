@@ -1,4 +1,4 @@
-"""Cognitive Action Model - grounded action planning for multi-manipulator robots.
+"""AIHand Action Model - grounded action planning for multi-manipulator robots.
 
 Turns a natural-language task plus a scene image into an executable action plan:
 what happens, which mechanism does it, with which tool, in what order, and where

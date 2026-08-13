@@ -12,7 +12,7 @@ message text.
 Device, GPU memory, model load state and the active embodiment.
 
 ```json
-{ "status": "ok", "service": "Cognitive Action Model", "version": "1.0.0",
+{ "status": "ok", "service": "AIHand Action Model", "version": "1.0.0",
   "embodiment": "aihand", "device": "cuda",
   "gpu": { "name": "...", "total_gb": 8.2, "free_gb": 7.7, "used_gb": 0.5 },
   "models": { "reasoning": { "model": "...", "quantization": "4bit", "loaded": true },

@@ -1,4 +1,4 @@
-# Cognitive Action Model
+# AIHand Action Model
 PYTHON ?= python
 PORT   ?= 7860
 
@@ -23,16 +23,16 @@ test:            ## Run the test suite (no GPU required)
 	$(PYTHON) -m pytest
 
 lint:            ## Static checks
-	$(PYTHON) -m ruff check cognitive_action_model tests
+	$(PYTHON) -m ruff check AIHand_action_model tests
 
 format:          ## Auto-format
-	$(PYTHON) -m ruff format cognitive_action_model tests
+	$(PYTHON) -m ruff format AIHand_action_model tests
 
 doctor:          ## Check the environment
-	$(PYTHON) -m cognitive_action_model.cli doctor
+	$(PYTHON) -m AIHand_action_model.cli doctor
 
 profiles:        ## List embodiment profiles
-	$(PYTHON) -m cognitive_action_model.cli profiles list
+	$(PYTHON) -m AIHand_action_model.cli profiles list
 
 clean:           ## Remove caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true

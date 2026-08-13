@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cognitive-action-model"
+name = "aihand-action-model"
 version = "1.0.0"
 description = "Grounded action planning for multi-manipulator robots, from a task and a scene image."
 readme = "README.md"
@@ -37,16 +37,16 @@ gpu = ["torch>=2.4", "torchvision>=0.19", "bitsandbytes>=0.43"]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.11"]
 
 [project.scripts]
-cam = "cognitive_action_model.cli:main"
+aihand = "AIHand_action_model.cli:main"
 
 [project.urls]
 Documentation = "./docs/ARCHITECTURE.md"
 
 [tool.setuptools.packages.find]
-include = ["cognitive_action_model*"]
+include = ["AIHand_action_model*"]
 
 [tool.setuptools.package-data]
-cognitive_action_model = ["py.typed"]
+AIHand_action_model = ["py.typed"]
 
 [tool.ruff]
 line-length = 100

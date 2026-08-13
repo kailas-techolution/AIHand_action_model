@@ -1,6 +1,6 @@
-# Cognitive Action Model — Architecture
+# AIHand Action Model — Architecture
 
-**Cognitive Action Model (CAM)** turns a natural-language task plus a scene image into a
+**AIHand Action Model (CAM)** turns a natural-language task plus a scene image into a
 grounded, executable **action plan** for a multi-manipulator robot.
 
 It is embodiment-agnostic. The robot it plans for is supplied as a **profile** — AIHand is
@@ -42,7 +42,7 @@ generated characters to ~2000, cutting it from 30–81 s to ~14 s.
 ## Package layout
 
 ```
-cognitive_action_model/
+AIHand_action_model/
   core/          config (env + yaml), logging, errors, artefact workspace, shared geometry
   embodiment/    profile schema, registry, loader   ← the federation seam
   perception/    grounding, segmentation, parts, geometry, service
@@ -61,7 +61,7 @@ config/          default.yaml
 
 `EmbodimentProfile` is loaded from YAML. It carries actors, tools (with URDF joints),
 the skill ontology, coordination doctrine and reference examples. Selecting a different
-robot is `CAM_EMBODIMENT=<name>` — no code change.
+robot is `AIHAND_EMBODIMENT=<name>` — no code change.
 
 A profile MUST provide:
 
@@ -101,7 +101,7 @@ step to an actor, tool and target, so it cannot drift from the requested procedu
 
 ## Artefact workspace
 
-Everything a run produces is written under `CAM_OUTPUT_DIR` (default `./outputs`):
+Everything a run produces is written under `AIHAND_OUTPUT_DIR` (default `./outputs`):
 
 ```
 outputs/runs/<YYYY-MM-DD>/<run_id>/

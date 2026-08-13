@@ -69,7 +69,7 @@ plan can be handed straight to the existing consumer.
       "title": "Close the box",
       "overall_feasibility": true,
       "execution_summary": { "total_steps": 3, "executable_steps": 3,
-                             "source": "cognitive_action_model",
+                             "source": "AIHand_action_model",
                              "total_groups": 2, "processing_time_sec": 46.2 },
       "group_titles": { "1": "Hold the box", "2": "Fold the flaps" },
       "group_constraints": [ { "group_number": 2, "prerequisites": ["cardboard box"] } ],
@@ -79,7 +79,7 @@ plan can be handed straight to the existing consumer.
                    "model_available": true, "can_execute": true, "skill_ref_id": null } ],
       "total_missing_objects": [], "available_objects_detected": ["cardboard box", "flap (left)"]
     },
-    "cognitive_action_model": { "…": "primitives, trajectories, envelopes, grounding, safety" }
+    "AIHand_action_model": { "…": "primitives, trajectories, envelopes, grounding, safety" }
   } }
 ```
 
@@ -91,13 +91,13 @@ Mapping notes:
 * `skill_ref_id` is always `null`. It points into AIHand's learned-skill collection, whose
   ids this service does not know; the executor resolves them. A guess would be worse than
   nothing.
-* The CAM-native detail travels under `cognitive_action_model`, so nothing is lost for
+* The AIHand-native detail travels under `AIHand_action_model`, so nothing is lost for
   consumers that want the geometry.
 
 ## Writing an adapter
 
 ```python
-from cognitive_action_model.adapters.base import OutputAdapter, register
+from AIHand_action_model.adapters.base import OutputAdapter, register
 
 class MyRobotAdapter(OutputAdapter):
     name = "myrobot"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from cognitive_action_model.core.geometry import (
+from AIHand_action_model.core.geometry import (
     bbox_iou, bezier, describe_mask, extreme_point, largest_component, mask_bbox,
     mask_iou, path_span, snap_to_region,
 )

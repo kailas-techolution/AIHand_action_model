@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cognitive_action_model.reasoning.parsing import balance_brackets, extract_json
+from AIHand_action_model.reasoning.parsing import balance_brackets, extract_json
 
 
 def test_plain_object():

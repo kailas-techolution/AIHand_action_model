@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from cognitive_action_model.embodiment.profile import EmbodimentProfile
-from cognitive_action_model.embodiment.registry import get_profile, list_profiles
+from AIHand_action_model.embodiment.profile import EmbodimentProfile
+from AIHand_action_model.embodiment.registry import get_profile, list_profiles
 
 
 def test_aihand_profile_loads_and_validates():

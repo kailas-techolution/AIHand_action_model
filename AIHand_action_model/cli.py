@@ -1,11 +1,11 @@
 """Command line interface.
 
-    cam plan "close the box" --image scene.jpg
-    cam plan "close the box" --step "hold the box" --step "fold the left flap"
-    cam serve --port 7860
-    cam profiles list
-    cam config
-    cam doctor
+    aihand plan "close the box" --image scene.jpg
+    aihand plan "close the box" --step "hold the box" --step "fold the left flap"
+    aihand serve --port 7860
+    aihand profiles list
+    aihand config
+    aihand doctor
 
 Planning runs in-process, so the CLI is also the quickest way to check a change without
 a browser. Exits non-zero when the resulting plan has safety blockers, which makes it
@@ -39,7 +39,7 @@ def _plan(args: argparse.Namespace) -> int:
         target.write_bytes(httpx.get(args.image_url, timeout=settings.request_timeout_s).content)
         image = str(target)
     if not image or not Path(image).exists():
-        log.error("no image: pass --image, --image-url, or set CAM_SAMPLE_IMAGE")
+        log.error("no image: pass --image, --image-url, or set AIHAND_SAMPLE_IMAGE")
         return 2
 
     registry = RunRegistry(settings)
@@ -83,7 +83,7 @@ def _serve(args: argparse.Namespace) -> int:
 
     settings = get_settings()
     uvicorn.run(
-        "cognitive_action_model.api.app:create_app",
+        "AIHand_action_model.api.app:create_app",
         factory=True,
         host=args.host or settings.server.host,
         port=args.port or settings.server.port,
@@ -182,7 +182,7 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="cam", description=f"Cognitive Action Model {__version__}")
+    parser = argparse.ArgumentParser(prog="aihand", description=f"AIHand Action Model {__version__}")
     parser.add_argument("--log-level", default=None)
     sub = parser.add_subparsers(dest="command", required=True)
 

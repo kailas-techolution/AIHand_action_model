@@ -108,7 +108,7 @@ def _resolve_image(
 
     raise ImageSourceError(
         "no image supplied - provide an upload, an image_url, an image_path, "
-        "or configure CAM_SAMPLE_IMAGE"
+        "or configure AIHAND_SAMPLE_IMAGE"
     )
 
 

@@ -1,6 +1,6 @@
-"""Configuration for the Cognitive Action Model.
+"""Configuration for the AIHand Action Model.
 
-Precedence, highest first: environment variables (``CAM_*``) → ``.env`` →
+Precedence, highest first: environment variables (``AIHAND_*``) → ``.env`` →
 ``config/default.yaml`` → the defaults declared here.
 
 No path is hardcoded. Everything is derived from the installed package location and
@@ -27,7 +27,7 @@ PROJECT_ROOT = PACKAGE_ROOT.parent
 
 
 def _default_config_file() -> Path:
-    return Path(os.environ.get("CAM_CONFIG_FILE", PROJECT_ROOT / "config" / "default.yaml"))
+    return Path(os.environ.get("AIHAND_CONFIG_FILE", PROJECT_ROOT / "config" / "default.yaml"))
 
 
 class ReasoningSettings(BaseModel):
@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     """Root settings object. Import via :func:`get_settings`."""
 
     model_config = SettingsConfigDict(
-        env_prefix="CAM_",
+        env_prefix="AIHAND_",
         env_nested_delimiter="__",
         env_file=(PROJECT_ROOT / ".env", ".env"),
         env_file_encoding="utf-8",
@@ -104,8 +104,8 @@ class Settings(BaseSettings):
     )
 
     # identity
-    service_name: str = "Cognitive Action Model"
-    service_slug: str = "cognitive-action-model"
+    service_name: str = "AIHand Action Model"
+    service_slug: str = "aihand-action-model"
 
     # placement - all derived, all overridable
     project_root: Path = PROJECT_ROOT

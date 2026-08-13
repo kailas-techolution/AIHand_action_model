@@ -2,34 +2,34 @@
 
 Precedence, highest first:
 
-1. environment variables (`CAM_*`)
+1. environment variables (`AIHAND_*`)
 2. `.env` in the project root
 3. `config/default.yaml`
-4. the defaults in `cognitive_action_model/core/settings.py`
+4. the defaults in `AIHand_action_model/core/settings.py`
 
-Nested settings use a double underscore: `CAM_REASONING__DEVICE=cuda` sets
+Nested settings use a double underscore: `AIHAND_REASONING__DEVICE=cuda` sets
 `reasoning.device`. No path is hardcoded — everything derives from the package location
 and can be overridden.
 
 ```bash
-cam config     # print the effective settings, secrets masked
+aihand config     # print the effective settings, secrets masked
 ```
 
 ## Top level
 
 | Setting | Env | Default | Effect |
 | --- | --- | --- | --- |
-| `embodiment` | `CAM_EMBODIMENT` | `aihand` | which profile to plan for |
-| `output_dir` | `CAM_OUTPUT_DIR` | `./outputs` | where run artefacts are written |
-| `profiles_dir` | `CAM_PROFILES_DIR` | `./profiles` | where profiles are discovered |
-| `model_cache_dir` | `CAM_MODEL_CACHE_DIR` | unset | sets `HF_HOME`; share weights between projects |
-| `sample_image` | `CAM_SAMPLE_IMAGE` | unset | used when a request supplies no image |
+| `embodiment` | `AIHAND_EMBODIMENT` | `aihand` | which profile to plan for |
+| `output_dir` | `AIHAND_OUTPUT_DIR` | `./outputs` | where run artefacts are written |
+| `profiles_dir` | `AIHAND_PROFILES_DIR` | `./profiles` | where profiles are discovered |
+| `model_cache_dir` | `AIHAND_MODEL_CACHE_DIR` | unset | sets `HF_HOME`; share weights between projects |
+| `sample_image` | `AIHAND_SAMPLE_IMAGE` | unset | used when a request supplies no image |
 | `hf_token` | `HF_TOKEN` | unset | only needed for gated checkpoints |
-| `max_image_side` | `CAM_MAX_IMAGE_SIDE` | `1280` | images downscaled before inference; lower is faster and coarser |
-| `keep_runs` | `CAM_KEEP_RUNS` | `50` | runs held in memory; disk is the durable record |
-| `log_level` | `CAM_LOG_LEVEL` | `INFO` | `DEBUG` shows per-render and per-filter detail |
-| `log_json` | `CAM_LOG_JSON` | `false` | one JSON object per line, for shipping |
-| `log_hyperlinks` | `CAM_LOG_HYPERLINKS` | `true` | clickable artefact links |
+| `max_image_side` | `AIHAND_MAX_IMAGE_SIDE` | `1280` | images downscaled before inference; lower is faster and coarser |
+| `keep_runs` | `AIHAND_KEEP_RUNS` | `50` | runs held in memory; disk is the durable record |
+| `log_level` | `AIHAND_LOG_LEVEL` | `INFO` | `DEBUG` shows per-render and per-filter detail |
+| `log_json` | `AIHAND_LOG_JSON` | `false` | one JSON object per line, for shipping |
+| `log_hyperlinks` | `AIHAND_LOG_HYPERLINKS` | `true` | clickable artefact links |
 
 ## `reasoning`
 

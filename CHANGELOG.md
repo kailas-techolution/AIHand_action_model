@@ -2,10 +2,10 @@
 
 ## 1.0.0
 
-First release as **Cognitive Action Model**, restructured from the Flask prototype.
+First release as **AIHand Action Model**, restructured from the Flask prototype.
 
 ### Added
-* Reusable `cognitive_action_model` package with classified modules and shared helpers.
+* Reusable `AIHand_action_model` package with classified modules and shared helpers.
 * **Embodiment profiles** — the robot is data (`profiles/aihand.yaml`); planning code
   names no specific machine. Per-request override via `embodiment`.
 * **FastAPI** service under `/api/v1` with typed schemas, generated OpenAPI, uniform
@@ -18,7 +18,7 @@ First release as **Cognitive Action Model**, restructured from the Flask prototy
   speed class. Polylines are derived artefacts.
 * **Output adapters**; `aihand` emits AIHand's `RecipeModel` shape.
 * Organised artefact workspace `outputs/runs/<date>/<id>/` with a manifest.
-* Categorised colour logging with clickable artefact links; `CAM_LOG_JSON` for shipping.
+* Categorised colour logging with clickable artefact links; `AIHAND_LOG_JSON` for shipping.
 * `cam` CLI: `plan`, `serve`, `profiles`, `config`, `doctor`.
 * Packaging, `.env.example`, `config/default.yaml`, Makefile, tests, docs.
 

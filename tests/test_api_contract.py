@@ -9,14 +9,14 @@ fastapi_testclient = pytest.importorskip("fastapi.testclient")
 
 @pytest.fixture
 def client(isolated_settings):
-    from cognitive_action_model.api.app import create_app
+    from AIHand_action_model.api.app import create_app
 
     return fastapi_testclient.TestClient(create_app())
 
 
 def test_health_reports_the_service_and_profile(client):
     payload = client.get("/api/v1/health").json()
-    assert payload["service"] == "Cognitive Action Model"
+    assert payload["service"] == "AIHand Action Model"
     assert payload["embodiment"]
     assert "models" in payload
 

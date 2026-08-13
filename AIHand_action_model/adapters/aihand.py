@@ -9,7 +9,7 @@ a plan can be handed straight to the existing consumer.
 learned-skill collection, whose ids this service has no knowledge of; the executor
 resolves them. Emitting a guess would be worse than emitting nothing.
 
-The richer CAM-native detail - primitives, trajectories, envelopes, grounding, safety -
+The richer AIHand-native detail - primitives, trajectories, envelopes, grounding, safety -
 travels alongside under its own key. AIHand can ignore it; anything that wants the
 geometry has it without a second call.
 """
@@ -131,7 +131,7 @@ class AIHandAdapter(OutputAdapter):
             "execution_summary": {
                 "total_steps": len(plan.steps),
                 "executable_steps": executable,
-                "source": "cognitive_action_model",
+                "source": "AIHand_action_model",
                 "total_groups": len(groups),
                 "processing_time_sec": float(timings.get("total_seconds") or 0.0),
             },
@@ -162,7 +162,7 @@ class AIHandAdapter(OutputAdapter):
             "data": {
                 "recipe": recipe,
                 # everything the recipe schema has no room for
-                "cognitive_action_model": {
+                "AIHand_action_model": {
                     "run_id": context.get("run_id"),
                     "mode": context.get("mode"),
                     "embodiment": context.get("embodiment"),

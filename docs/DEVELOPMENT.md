@@ -35,7 +35,7 @@ make test        # pytest, no GPU and no model downloads
 
 Tests cover settings resolution, geometry, profile validation, the artefact workspace,
 JSON repair of truncated model output, and the API contract via `TestClient`. Anything
-needing weights is out of scope for the suite — use `cam plan` for that.
+needing weights is out of scope for the suite — use `aihand plan` for that.
 
 ## Adding a stage
 
@@ -49,10 +49,10 @@ needing weights is out of scope for the suite — use `cam plan` for that.
 ## Debugging
 
 ```bash
-CAM_LOG_LEVEL=DEBUG python main.py       # per-render, per-filter detail
-CAM_LOG_JSON=true python main.py         # machine-readable lines
-cam doctor                               # driver, models, profile, output dir
-cam plan "close the box" --json          # one run, no browser
+AIHAND_LOG_LEVEL=DEBUG python main.py       # per-render, per-filter detail
+AIHAND_LOG_JSON=true python main.py         # machine-readable lines
+aihand doctor                               # driver, models, profile, output dir
+aihand plan "close the box" --json          # one run, no browser
 ```
 
 Every run leaves `outputs/runs/<date>/<id>/logs/run.jsonl` — the full event stream,

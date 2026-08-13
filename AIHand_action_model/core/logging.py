@@ -11,7 +11,7 @@ glance and grepped by category:
     ERROR    the run failed
     DEBUG    detail for diagnosis
 
-Set ``CAM_LOG_JSON=true`` to emit one JSON object per line instead, for log shipping.
+Set ``AIHAND_LOG_JSON=true`` to emit one JSON object per line instead, for log shipping.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from rich.theme import Theme
 
 from .settings import get_settings
 
-LOGGER_NAME = "cam"
+LOGGER_NAME = "aihand"
 
 
 class Category(str, Enum):
@@ -70,14 +70,14 @@ CATEGORY_LEVEL: dict[Category, int] = {
 
 THEME = Theme(
     {
-        "cam.stage": "bold cyan",
-        "cam.result": "bold green",
-        "cam.metric": "dim white",
-        "cam.issue": "bold yellow",
-        "cam.warning": "yellow",
-        "cam.error": "bold red",
-        "cam.debug": "dim",
-        "cam.link": "underline bright_blue",
+        "aihand.stage": "bold cyan",
+        "aihand.result": "bold green",
+        "aihand.metric": "dim white",
+        "aihand.issue": "bold yellow",
+        "aihand.warning": "yellow",
+        "aihand.error": "bold red",
+        "aihand.debug": "dim",
+        "aihand.link": "underline bright_blue",
     }
 )
 

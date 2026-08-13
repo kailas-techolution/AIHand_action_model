@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cognitive_action_model.core.workspace import SECTIONS, RunWorkspace
+from AIHand_action_model.core.workspace import SECTIONS, RunWorkspace
 
 
 def test_create_makes_every_section(isolated_settings):

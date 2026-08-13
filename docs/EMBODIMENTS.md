@@ -1,12 +1,12 @@
 # Embodiments
 
-The robot is data. `cognitive_action_model` contains no reference to any specific machine —
+The robot is data. `AIHand_action_model` contains no reference to any specific machine —
 it reads a profile from `profiles/<name>.yaml` and plans for whatever that describes.
-Select one with `CAM_EMBODIMENT=<name>`.
+Select one with `AIHAND_EMBODIMENT=<name>`.
 
 ```bash
-cam profiles list
-cam profiles show aihand
+aihand profiles list
+aihand profiles show aihand
 ```
 
 ## Why this is the important seam
@@ -77,7 +77,7 @@ vague choices.
 5. Add one or two worked `examples`.
 6. Pick an `output_adapter` (`generic`, or write one — see
    [OUTPUT_FORMAT.md](OUTPUT_FORMAT.md)).
-7. `CAM_EMBODIMENT=myrobot python main.py`, then `cam profiles show myrobot`.
+7. `AIHAND_EMBODIMENT=myrobot python main.py`, then `aihand profiles show myrobot`.
 
 Validation is strict and runs at load: a tool naming an unknown actor, or an actor
 naming an unknown tool, fails immediately with the offending name.

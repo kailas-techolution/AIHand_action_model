@@ -1,4 +1,4 @@
-# Cognitive Action Model
+# AIHand Action Model
 
 Turns a natural-language task and a scene image into a **grounded action plan** for a
 multi-manipulator robot: what happens, which mechanism does it, with which tool, in what
@@ -58,8 +58,8 @@ Guided mode never reorders, merges, drops or invents steps — it emits exactly 
 per step you wrote, so the procedure stays yours.
 
 ```bash
-cam plan "close the box" --image scene.jpg
-cam plan "close the box" --step "hold the box steady" --step "fold the left flap"
+aihand plan "close the box" --image scene.jpg
+aihand plan "close the box" --step "hold the box steady" --step "fold the left flap"
 ```
 
 ## API
@@ -102,7 +102,7 @@ outputs/runs/<YYYY-MM-DD>/<run_id>/
 
 Terminal output is categorised — `STAGE` `RESULT` `METRIC` `ISSUE` `WARNING` `ERROR`
 `DEBUG` — and `RESULT` lines carry clickable links to the file just written. Set
-`CAM_LOG_JSON=true` for one JSON object per line instead.
+`AIHAND_LOG_JSON=true` for one JSON object per line instead.
 
 ## Trajectories
 
@@ -124,7 +124,7 @@ full angle on screen throws the path off the image.
 
 ## Adding a robot
 
-Drop `profiles/<name>.yaml` in and set `CAM_EMBODIMENT=<name>`. The profile declares
+Drop `profiles/<name>.yaml` in and set `AIHAND_EMBODIMENT=<name>`. The profile declares
 actors (each `holder` or `manipulator`), tools with their real URDF joints, the skill
 ontology, the coordination doctrine injected into every prompt, and which output adapter
 formats the result. See [docs/EMBODIMENTS.md](docs/EMBODIMENTS.md).
@@ -143,7 +143,7 @@ formats the result. See [docs/EMBODIMENTS.md](docs/EMBODIMENTS.md).
 ## Layout
 
 ```text
-cognitive_action_model/
+AIHand_action_model/
   core/         settings, logging, errors, geometry, artefact workspace, progress
   models/       the ActionPlan contract
   embodiment/   profile schema and registry      ← the federation seam
